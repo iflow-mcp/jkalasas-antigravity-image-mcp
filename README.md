@@ -1,15 +1,19 @@
 # Antigravity Image MCP
 
-> **⚠️ UNOFFICIAL TOOL**: This is an independent, community-developed MCP server. It is not affiliated with, endorsed by, or supported by Google. Use at your own risk.
+> **⚠️ UNOFFICIAL TOOL**: This is an independent, community-developed MCP server. It is not affiliated with, endorsed by, or supported by Google or OpenAI. Use at your own risk.
 
-MCP (Model Context Protocol) server for AI image generation using Google's Gemini 3 Pro Image model via the Antigravity API.
+MCP (Model Context Protocol) server for AI image generation supporting multiple providers:
+
+- **Antigravity** (default) - Google's Gemini 3 Pro Image model
+- **OpenAI** - DALL-E 3
 
 ## Features
 
+- **Multi-Provider Support**: Switch between Antigravity and OpenAI with a simple parameter
 - **Text-to-Image**: Generate images from text descriptions
-- **Image Editing**: Modify existing images with text instructions
-- **Multiple Outputs**: Generate up to 4 image variations per request
-- **Character Consistency**: Session-based generation for consistent characters
+- **Image Editing**: Modify existing images with text instructions (Antigravity only)
+- **Multiple Outputs**: Generate up to 4 image variations per request (Antigravity only)
+- **Character Consistency**: Session-based generation for consistent characters (Antigravity only)
 - **Multiple Aspect Ratios**: 1:1, 16:9, 9:16, 3:4, 4:3, and more
 
 ## Installation
@@ -28,7 +32,7 @@ npm install -g antigravity-image-mcp
 
 ## Authentication
 
-Before using the MCP server, you need to authenticate with Google:
+### Antigravity (Default)
 
 ```bash
 npx antigravity-image-mcp --login
@@ -37,6 +41,14 @@ npx antigravity-image-mcp --login
 This will:
 1. Open your browser for Google OAuth
 2. Store credentials securely in `~/.config/antigravity-image-mcp/auth.json`
+
+### OpenAI
+
+Set the `OPENAI_API_KEY` environment variable:
+
+```bash
+export OPENAI_API_KEY=sk-...
+```
 
 ## Usage
 
@@ -50,19 +62,10 @@ Add to your MCP client configuration:
   "mcpServers": {
     "antigravity-image": {
       "command": "npx",
-      "args": ["antigravity-image-mcp"]
-    }
-  }
-}
-```
-
-**Cursor/VS Code**:
-```json
-{
-  "mcp.servers": {
-    "antigravity-image": {
-      "command": "npx",
-      "args": ["antigravity-image-mcp"]
+      "args": ["antigravity-image-mcp"],
+      "env": {
+        "OPENAI_API_KEY": "sk-..."
+      }
     }
   }
 }
@@ -75,39 +78,37 @@ Add to your MCP client configuration:
         "antigravity-image": {
             "type": "local",
             "command": ["npx", "antigravity-image-mcp"],
-            "enabled": true
+            "enabled": true,
+            "env": {
+                "OPENAI_API_KEY": "sk-..."
+            }
         }
     }
 }
 ```
 
-<details>
-<summary><b>LLM Instruction</b></summary>
+### Environment Variables
 
-Copy and paste the following to enable image generation capabilities:
+| Variable | Description | Default |
+|----------|-------------|---------|
+| `DEFAULT_IMAGE_PROVIDER` | Default provider to use | `antigravity` |
+| `DEFAULT_IMAGE_MODEL` | Default model for the provider | `gemini-3-pro-image` |
+| `OPENAI_API_KEY` | API key for OpenAI provider | - |
+
+### Provider Selection
+
+Use the `model` parameter with `provider:model` format:
 
 ```
-You have access to the `generate_image` tool for AI image generation using Google's Gemini 3 Pro Image model.
+# Use Antigravity (default)
+generate_image({ prompt: "a cat" })
 
-**Usage:**
-- `generate_image({ prompt: "description" })` - Generate an image from text
-- `generate_image({ prompt: "edit instruction", input_image: "./path.jpg" })` - Edit existing image
-- `generate_image({ prompt: "description", count: 4 })` - Generate multiple variations
-- `generate_image({ prompt: "description", session_id: "character-name" })` - Maintain character consistency
+# Use OpenAI DALL-E 3
+generate_image({ prompt: "a cat", model: "openai:dall-e-3" })
 
-**Parameters:**
-- `prompt` (required): Image description or editing instruction
-- `aspect_ratio`: 1:1, 2:3, 3:2, 3:4, 4:3, 4:5, 5:4, 9:16, 16:9, 21:9
-- `output_path`: Custom directory for saving images
-- `file_name`: Custom filename (without extension)
-- `input_image`: Path to existing image for editing
-- `count`: Number of images to generate (1-4)
-- `session_id`: Session ID for character consistency across generations
-
-**Output:** Images saved to current working directory by default. Returns markdown with embedded image references.
+# Use a specific Antigravity model
+generate_image({ prompt: "a cat", model: "antigravity:gemini-3-pro-image" })
 ```
-
-</details>
 
 ### Available Tools
 
@@ -118,42 +119,60 @@ Generate images from text prompts.
 | Parameter | Type | Required | Default | Description |
 |-----------|------|----------|---------|-------------|
 | `prompt` | string | Yes | - | Image description or editing instruction |
+| `model` | string | No | env default | Provider and model in `provider:model` format |
 | `aspect_ratio` | enum | No | "1:1" | 1:1, 16:9, 9:16, 3:4, 4:3, 2:3, 3:2, 4:5, 5:4, 21:9 |
 | `output_path` | string | No | cwd | Directory to save images |
 | `file_name` | string | No | auto | Custom filename |
-| `input_image` | string | No | - | Path to image for editing |
-| `count` | number | No | 1 | Number of images (1-4) |
-| `session_id` | string | No | - | For character consistency |
+| `input_image` | string | No | - | Path to image for editing (Antigravity only) |
+| `count` | number | No | 1 | Number of images 1-4 (Antigravity only) |
+| `session_id` | string | No | - | For character consistency (Antigravity only) |
 
 **Examples:**
 
 ```
+# Default provider (Antigravity)
 Generate a cyberpunk cityscape at night
-```
 
-```
+# Using OpenAI
+Generate a cyberpunk cityscape at night, model: openai:dall-e-3
+
+# Multiple images (Antigravity only)
 Generate 4 variations of a majestic dragon, aspect ratio 16:9
+
+# Character consistency (Antigravity only)
+Create a hero named Luna, session_id: luna
 ```
 
-```
-Edit my-photo.jpg: add a sunset sky
-```
+#### `auth_status`
 
-#### `antigravity_auth_status`
+Check authentication status for a provider.
 
-Check current authentication status.
+| Parameter | Type | Required | Description |
+|-----------|------|----------|-------------|
+| `provider` | string | No | Provider to check (default: antigravity) |
 
-#### `antigravity_auth_login`
+#### `auth_login`
 
-Get instructions for authentication.
+Get instructions for authenticating with a provider.
 
-#### `antigravity_auth_logout`
+#### `auth_logout`
 
-Delete stored credentials.
+Delete stored credentials for a provider.
 
-#### `antigravity_quota`
+#### `quota_status`
 
-Check rate limit status.
+Check rate limit and quota status for a provider.
+
+## Provider Capabilities
+
+| Feature | Antigravity | OpenAI |
+|---------|-------------|--------|
+| Text-to-Image | ✅ | ✅ |
+| Image Editing | ✅ | ❌ |
+| Multiple Images | ✅ (1-4) | ❌ (1 only) |
+| Sessions | ✅ | ❌ |
+| Aspect Ratios | ✅ | ✅ (limited) |
+| Auth Type | Google OAuth | API Key |
 
 ## File Locations
 
@@ -163,31 +182,31 @@ Check rate limit status.
 | Sessions | `~/.cache/antigravity-image-mcp/sessions/` |
 | Generated Images | Current working directory (or custom path) |
 
-## Character Consistency
-
-Use `session_id` to maintain character appearance across generations:
-
-```
-First: generate_image(prompt="Create a hero named Luna", session_id="luna")
-Then: generate_image(prompt="Luna fighting a dragon", session_id="luna")
-```
-
 ## Troubleshooting
 
-### "Not authenticated" error
+### "Not authenticated" error (Antigravity)
 
-Run:
 ```bash
 npx antigravity-image-mcp --login
 ```
 
+### "OpenAI API key not found" error
+
+Set the environment variable:
+```bash
+export OPENAI_API_KEY=sk-...
+```
+
 ### Rate limit exceeded
 
-Wait for the time indicated in the error message. Google enforces per-account rate limits.
+Wait for the time indicated in the error message. Rate limits are enforced per-account.
 
-### Port 51122 in use
+### Unsupported feature error
 
-The OAuth callback server uses port 51122. Close any application using this port and try again.
+Some features are only available on specific providers. For example:
+- `session_id` only works with Antigravity
+- `input_image` (editing) only works with Antigravity
+- `count > 1` only works with Antigravity
 
 ## License
 
@@ -199,7 +218,7 @@ MIT
 ### Intended Use
 
 - Personal / internal development only
-- Respect internal quotas and data handling policies
+- Respect quotas and data handling policies
 - Not for production services or bypassing intended limits
 
 ### Warning
@@ -213,8 +232,8 @@ By using this plugin, you acknowledge:
 
 ### Disclaimer
 
-Not affiliated with Google. This is an independent open-source project.
+Not affiliated with Google or OpenAI. This is an independent open-source project.
 
-"Antigravity", "Gemini", "Google Cloud", and "Google" are trademarks of Google LLC.
+"Antigravity", "Gemini", "Google Cloud", "Google", "OpenAI", and "DALL-E" are trademarks of their respective owners.
 
 </details>
