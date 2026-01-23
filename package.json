@@ -1,6 +1,6 @@
 {
   "name": "antigravity-image-mcp",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "MCP server for image generation using Gemini 3 Pro Image model via Antigravity API",
   "keywords": [
     "mcp",
