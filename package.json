@@ -2,17 +2,6 @@
   "name": "antigravity-image-mcp",
   "version": "1.0.0",
   "description": "MCP server for image generation using Gemini 3 Pro Image model via Antigravity API",
-  "type": "module",
-  "main": "dist/index.js",
-  "bin": {
-    "antigravity-image-mcp": "./dist/index.js"
-  },
-  "scripts": {
-    "build": "tsc",
-    "dev": "tsc --watch",
-    "start": "node dist/index.js",
-    "login": "node dist/index.js --login"
-  },
   "keywords": [
     "mcp",
     "model-context-protocol",
@@ -21,8 +10,28 @@
     "google-ai",
     "antigravity"
   ],
-  "author": "",
+  "homepage": "https://github.com/jkalasas/antigravity-image-mcp#readme",
+  "bugs": {
+    "url": "https://github.com/jkalasas/antigravity-image-mcp/issues"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/jkalasas/antigravity-image-mcp.git"
+  },
   "license": "MIT",
+  "author": "jkalasas",
+  "type": "module",
+  "main": "dist/index.js",
+  "types": "./dist/index.d.ts",
+  "bin": {
+    "antigravity-image-mcp": "dist/index.js"
+  },
+  "scripts": {
+    "build": "tsc",
+    "dev": "tsc --watch",
+    "start": "node dist/index.js",
+    "login": "node dist/index.js --login"
+  },
   "dependencies": {
     "@modelcontextprotocol/sdk": "^1.12.0",
     "open": "^10.1.0",
