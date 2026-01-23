@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 
 import { startServer } from "./server.js";
-import { runOAuthFlow } from "./auth/oauth.js";
+import { runOAuthFlow } from "./providers/antigravity/auth/oauth.js";
 
 async function main(): Promise<void> {
   const args = process.argv.slice(2);
@@ -29,19 +29,29 @@ antigravity-image-mcp - MCP server for AI image generation
 
 Usage:
   antigravity-image-mcp           Start the MCP server (stdio transport)
-  antigravity-image-mcp --login   Authenticate with Google
+  antigravity-image-mcp --login   Authenticate with Antigravity (Google OAuth)
   antigravity-image-mcp --help    Show this help message
 
+Environment Variables:
+  DEFAULT_IMAGE_PROVIDER  Default provider (antigravity, openai, etc.)
+  DEFAULT_IMAGE_MODEL     Default model for the provider
+  OPENAI_API_KEY          API key for OpenAI provider
+
 MCP Tools:
-  generate_image           Generate images from text prompts
-  antigravity_auth_status  Check authentication status
-  antigravity_auth_login   Get login instructions
-  antigravity_auth_logout  Delete stored credentials
-  antigravity_quota        Check rate limit status
+  generate_image    Generate images from text prompts
+  auth_status       Check authentication status
+  auth_login        Get login instructions
+  auth_logout       Delete stored credentials
+  quota_status      Check rate limit status
+
+Model Specification:
+  Use 'provider:model' format in generate_image, e.g.:
+    - antigravity:gemini-3-pro-image (default)
+    - openai:dall-e-3
 
 Configuration:
-  Credentials are stored in ~/.config/antigravity-image-mcp/auth.json
-  Sessions are stored in ~/.cache/antigravity-image-mcp/sessions/
+  Credentials: ~/.config/antigravity-image-mcp/auth.json
+  Sessions:    ~/.cache/antigravity-image-mcp/sessions/
 `);
     process.exit(0);
   }

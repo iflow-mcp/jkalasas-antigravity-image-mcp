@@ -1,7 +1,10 @@
 import type { ImageProvider, ProviderId } from "../core/provider-types.js";
 import { ProviderNotFoundError } from "../core/errors.js";
+import { antigravityProvider } from "./antigravity/provider.js";
 
 const providers = new Map<ProviderId, ImageProvider>();
+
+providers.set(antigravityProvider.id, antigravityProvider);
 
 export function registerProvider(provider: ImageProvider): void {
   providers.set(provider.id, provider);

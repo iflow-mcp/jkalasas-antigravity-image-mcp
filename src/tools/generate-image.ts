@@ -1,24 +1,29 @@
-import { loadCredentials } from "../auth/storage.js";
-import { refreshAccessToken } from "../auth/token.js";
+import { getProvider } from "../providers/registry.js";
+import { parseModelSpec } from "../core/model-spec.js";
 import {
-  imageToBase64,
-  buildContents,
-  generateImages,
-  extractImages,
-  buildModelResponseContent,
-  isRateLimitError,
-} from "../lib/api.js";
+  UnsupportedFeatureError,
+  ProviderRateLimitError,
+  ContentBlockedError,
+  AuthRequiredError,
+  ProviderNotFoundError,
+} from "../core/errors.js";
+import type { AspectRatio, ImageProvider } from "../core/provider-types.js";
 import {
-  loadSession,
-  saveSession,
-  createSession,
-  addMessageToSession,
-  getSessionHistory,
-} from "../lib/sessions.js";
-import { getOutputDir, saveImages, formatImageOutput } from "../lib/image-saver.js";
-import { DEFAULT_MODEL, DEFAULT_ASPECT_RATIO } from "../constants.js";
-import type { AspectRatio, SupportedModel } from "../constants.js";
-import type { GenerateImageInput, InlineDataPart, TextPart } from "../types.js";
+  getOutputDir,
+  saveProviderImages,
+  formatImageOutput,
+} from "../lib/image-saver.js";
+
+export interface GenerateImageInput {
+  prompt: string;
+  model?: string;
+  aspect_ratio?: AspectRatio;
+  output_path?: string;
+  input_image?: string;
+  count?: number;
+  session_id?: string;
+  file_name?: string;
+}
 
 export interface GenerateImageResult {
   success: boolean;
@@ -26,12 +31,39 @@ export interface GenerateImageResult {
   imagePaths?: string[];
 }
 
+function validateCapabilities(
+  provider: ImageProvider,
+  args: GenerateImageInput
+): void {
+  if (args.session_id && !provider.capabilities.sessions) {
+    throw new UnsupportedFeatureError(
+      `Session-based character consistency is not supported by the ${provider.displayName} provider`
+    );
+  }
+  if (args.input_image && !provider.capabilities.imageEditing) {
+    throw new UnsupportedFeatureError(
+      `Image editing is not supported by the ${provider.displayName} provider`
+    );
+  }
+  if ((args.count ?? 1) > 1 && !provider.capabilities.multiImage) {
+    throw new UnsupportedFeatureError(
+      `Multiple image generation is not supported by the ${provider.displayName} provider. Use count=1.`
+    );
+  }
+  if (args.aspect_ratio && !provider.capabilities.aspectRatio) {
+    throw new UnsupportedFeatureError(
+      `Custom aspect ratios are not supported by the ${provider.displayName} provider`
+    );
+  }
+}
+
 export async function executeGenerateImage(
   args: GenerateImageInput
 ): Promise<GenerateImageResult> {
   const {
     prompt,
-    aspect_ratio: aspectRatio = DEFAULT_ASPECT_RATIO,
+    model: modelSpec,
+    aspect_ratio: aspectRatio,
     output_path: outputPath,
     input_image: inputImage,
     count = 1,
@@ -39,63 +71,65 @@ export async function executeGenerateImage(
     file_name: fileName,
   } = args;
 
-  const model = DEFAULT_MODEL;
+  const { providerId, model } = parseModelSpec(modelSpec);
 
-  const credentials = loadCredentials();
-  if (!credentials) {
-    return {
-      success: false,
-      message: `Not authenticated. Please run:\n\`\`\`\nantigravity-image-mcp --login\n\`\`\`\nOr use the \`auth_login\` tool.`,
-    };
-  }
-
-  let accessToken: string;
+  let provider;
   try {
-    accessToken = await refreshAccessToken(credentials.refreshToken);
+    provider = getProvider(providerId);
   } catch (error) {
-    const message = error instanceof Error ? error.message : String(error);
-    return {
-      success: false,
-      message: `Token refresh failed: ${message}\n\nYou may need to re-authenticate:\n\`antigravity-image-mcp --login\``,
-    };
-  }
-
-  let inputImagePart: InlineDataPart | undefined;
-  if (inputImage) {
-    try {
-      inputImagePart = await imageToBase64(inputImage);
-    } catch (error) {
-      const message = error instanceof Error ? error.message : String(error);
+    if (error instanceof ProviderNotFoundError) {
       return {
         success: false,
-        message: `Failed to load input image: ${message}`,
+        message: `Unknown provider: "${providerId}". Available providers: antigravity, openai`,
       };
     }
+    throw error;
   }
 
-  let session = sessionId ? await loadSession(sessionId) : null;
-  if (sessionId && !session) {
-    session = createSession(sessionId);
-  }
-
-  const sessionHistory = session ? getSessionHistory(session) : undefined;
-  const contents = buildContents(prompt, inputImagePart, sessionHistory);
-
-  let response;
   try {
-    response = await generateImages(accessToken, model as SupportedModel, contents, {
-      aspectRatio: aspectRatio as AspectRatio,
+    validateCapabilities(provider, args);
+  } catch (error) {
+    if (error instanceof UnsupportedFeatureError) {
+      return {
+        success: false,
+        message: error.message,
+      };
+    }
+    throw error;
+  }
+
+  let result;
+  try {
+    result = await provider.generate({
+      prompt,
+      model,
+      aspectRatio,
       count,
+      inputImage: inputImage ? { path: inputImage } : undefined,
+      sessionId,
     });
   } catch (error) {
-    if (isRateLimitError(error)) {
-      const waitMinutes = Math.ceil(error.retryAfterMs / 1000 / 60);
+    if (error instanceof ProviderRateLimitError) {
+      const waitMinutes = error.retryAfterMs
+        ? Math.ceil(error.retryAfterMs / 1000 / 60)
+        : 60;
       return {
         success: false,
         message: `Rate limit exceeded. Please try again in ${waitMinutes} minutes.`,
       };
     }
-
+    if (error instanceof ContentBlockedError) {
+      return {
+        success: false,
+        message: error.message,
+      };
+    }
+    if (error instanceof AuthRequiredError) {
+      return {
+        success: false,
+        message: error.message,
+      };
+    }
     const message = error instanceof Error ? error.message : String(error);
     return {
       success: false,
@@ -103,50 +137,32 @@ export async function executeGenerateImage(
     };
   }
 
-  let images;
-  try {
-    images = extractImages(response);
-  } catch (error) {
-    const message = error instanceof Error ? error.message : String(error);
+  if (result.images.length === 0) {
     return {
       success: false,
-      message: `Failed to extract images: ${message}`,
+      message: "No images were generated. Try a different prompt.",
     };
-  }
-
-  if (images.length === 0) {
-    return {
-      success: false,
-      message: "No images were generated. The model may have blocked the content. Try a different prompt.",
-    };
-  }
-
-  if (session) {
-    addMessageToSession(session, "user", [
-      ...(inputImagePart ? [inputImagePart] : []),
-      { text: prompt } as TextPart,
-    ]);
-
-    const modelContent = buildModelResponseContent(response);
-    addMessageToSession(session, "model", modelContent.parts);
-
-    await saveSession(session);
   }
 
   const outputDir = getOutputDir(outputPath);
-  const savedImages = saveImages(images, prompt, outputDir, fileName);
+  const savedImages = await saveProviderImages(
+    result.images,
+    prompt,
+    outputDir,
+    fileName
+  );
 
   let output = formatImageOutput(savedImages);
 
-  if (sessionId) {
+  if (result.revisedPrompt) {
+    output += `\n\n**Revised Prompt:** ${result.revisedPrompt}`;
+  }
+
+  if (sessionId && provider.capabilities.sessions) {
     output += `\n\n**Session:** \`${sessionId}\` (use same ID for consistent characters)`;
   }
 
-  output += `\n\n**Model:** ${model} | **Aspect Ratio:** ${aspectRatio}`;
-
-  if (credentials.email) {
-    output += ` | **Account:** ${credentials.email.split("@")[0]}...`;
-  }
+  output += `\n\n**Provider:** ${provider.displayName} | **Model:** ${model} | **Aspect Ratio:** ${aspectRatio || "1:1"}`;
 
   return {
     success: true,

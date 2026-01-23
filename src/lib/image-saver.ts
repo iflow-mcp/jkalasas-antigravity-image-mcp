@@ -1,6 +1,12 @@
 import * as fs from "fs";
 import * as path from "path";
-import type { ExtractedImage, GeneratedImage } from "../types.js";
+import type { ProviderImage } from "../core/provider-types.js";
+
+export interface GeneratedImage {
+  path: string;
+  mimeType: string;
+  index: number;
+}
 
 function slugify(text: string, maxLength: number = 30): string {
   return text
@@ -18,6 +24,18 @@ function getExtension(mimeType: string): string {
     "image/webp": "webp",
   };
   return extensions[mimeType] ?? "png";
+}
+
+function getMimeTypeFromUrl(url: string): string {
+  const ext = path.extname(new URL(url).pathname).toLowerCase();
+  const mimeTypes: Record<string, string> = {
+    ".jpg": "image/jpeg",
+    ".jpeg": "image/jpeg",
+    ".png": "image/png",
+    ".gif": "image/gif",
+    ".webp": "image/webp",
+  };
+  return mimeTypes[ext] ?? "image/png";
 }
 
 export function getOutputDir(customPath?: string): string {
@@ -60,7 +78,7 @@ export function generateFilename(
   return `${slug}-${timestamp}${suffix}.${defaultExt}`;
 }
 
-export function saveImage(
+export function saveBase64Image(
   base64Data: string,
   filename: string,
   outputDir: string
@@ -71,26 +89,66 @@ export function saveImage(
   return filePath;
 }
 
-export function saveImages(
-  images: ExtractedImage[],
+export async function downloadImage(url: string): Promise<{ data: string; mimeType: string }> {
+  const response = await fetch(url);
+  if (!response.ok) {
+    throw new Error(`Failed to download image: ${response.status} ${response.statusText}`);
+  }
+
+  const contentType = response.headers.get("content-type") || getMimeTypeFromUrl(url);
+  const arrayBuffer = await response.arrayBuffer();
+  const buffer = Buffer.from(arrayBuffer);
+  const base64 = buffer.toString("base64");
+
+  return {
+    data: base64,
+    mimeType: contentType,
+  };
+}
+
+export async function saveProviderImage(
+  image: ProviderImage,
+  prompt: string,
+  index: number,
+  outputDir: string,
+  customName?: string
+): Promise<GeneratedImage> {
+  let data: string;
+  let mimeType: string;
+
+  if (image.kind === "base64") {
+    data = image.data;
+    mimeType = image.mimeType;
+  } else {
+    const downloaded = await downloadImage(image.url);
+    data = downloaded.data;
+    mimeType = image.mimeType || downloaded.mimeType;
+  }
+
+  const filename = generateFilename(prompt, index, mimeType, customName);
+  const filePath = saveBase64Image(data, filename, outputDir);
+
+  return {
+    path: filePath,
+    mimeType,
+    index,
+  };
+}
+
+export async function saveProviderImages(
+  images: ProviderImage[],
   prompt: string,
   outputDir: string,
   customName?: string
-): GeneratedImage[] {
+): Promise<GeneratedImage[]> {
   const savedImages: GeneratedImage[] = [];
 
   for (let i = 0; i < images.length; i++) {
     const image = images[i];
     if (!image) continue;
 
-    const filename = generateFilename(prompt, i, image.mimeType, customName);
-    const filePath = saveImage(image.data, filename, outputDir);
-
-    savedImages.push({
-      path: filePath,
-      mimeType: image.mimeType,
-      index: i,
-    });
+    const savedImage = await saveProviderImage(image, prompt, i, outputDir, customName);
+    savedImages.push(savedImage);
   }
 
   return savedImages;

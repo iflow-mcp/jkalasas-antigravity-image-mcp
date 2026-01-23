@@ -1,12 +1,19 @@
 import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { StdioServerTransport } from "@modelcontextprotocol/sdk/server/stdio.js";
 import { z } from "zod";
-import { VALID_ASPECT_RATIOS } from "./constants.js";
-import { getAuthStatus, formatAuthStatus } from "./tools/auth-status.js";
-import { getLoginUrl } from "./tools/auth-login.js";
-import { performLogout, formatLogoutResult } from "./tools/auth-logout.js";
+import { VALID_ASPECT_RATIOS } from "./core/provider-types.js";
+import { getProviderIds } from "./providers/registry.js";
 import { executeGenerateImage } from "./tools/generate-image.js";
-import { getQuotaStatus, formatQuotaStatus } from "./tools/quota.js";
+import {
+  getAuthStatus,
+  formatAuthStatus,
+  getAuthLogin,
+  formatAuthLogin,
+  getAuthLogout,
+  formatAuthLogout,
+  getQuotaStatus,
+  formatQuotaStatus,
+} from "./tools/auth.js";
 
 export async function startServer(): Promise<void> {
   const server = new McpServer({
@@ -16,9 +23,16 @@ export async function startServer(): Promise<void> {
 
   server.tool(
     "generate_image",
-    "Generate images using Gemini 3 Pro Image model. Supports text-to-image, image editing, multiple outputs, and session-based character consistency.",
+    "Generate images using AI. Supports multiple providers (Antigravity/Gemini, OpenAI DALL-E, etc.). Use 'model' parameter to specify provider:model format.",
     {
       prompt: z.string().describe("Description of the image to generate or editing instruction"),
+      model: z
+        .string()
+        .optional()
+        .describe(
+          "Model specification in 'provider:model' format (e.g., 'openai:dall-e-3', 'antigravity:gemini-3-pro-image'). " +
+          "Defaults to DEFAULT_IMAGE_PROVIDER:DEFAULT_IMAGE_MODEL environment variables, or 'antigravity:gemini-3-pro-image'."
+        ),
       aspect_ratio: z
         .enum(VALID_ASPECT_RATIOS)
         .optional()
@@ -44,7 +58,7 @@ export async function startServer(): Promise<void> {
       session_id: z
         .string()
         .optional()
-        .describe("Session ID for character consistency across generations"),
+        .describe("Session ID for character consistency across generations (Antigravity only)"),
     },
     async (args) => {
       const result = await executeGenerateImage(args);
@@ -55,11 +69,16 @@ export async function startServer(): Promise<void> {
   );
 
   server.tool(
-    "antigravity_auth_status",
-    "Check authentication status for the Antigravity API",
-    {},
-    async () => {
-      const status = getAuthStatus();
+    "auth_status",
+    "Check authentication status for an image generation provider",
+    {
+      provider: z
+        .string()
+        .optional()
+        .describe(`Provider to check. Options: ${getProviderIds().join(", ")}. Default: antigravity`),
+    },
+    async (args) => {
+      const status = await getAuthStatus(args.provider);
       return {
         content: [{ type: "text" as const, text: formatAuthStatus(status) }],
       };
@@ -67,35 +86,50 @@ export async function startServer(): Promise<void> {
   );
 
   server.tool(
-    "antigravity_auth_login",
-    "Get instructions for authenticating with Google. Note: Interactive OAuth requires CLI.",
-    {},
-    async () => {
-      const { message } = getLoginUrl();
+    "auth_login",
+    "Get instructions for authenticating with an image generation provider",
+    {
+      provider: z
+        .string()
+        .optional()
+        .describe(`Provider to authenticate. Options: ${getProviderIds().join(", ")}. Default: antigravity`),
+    },
+    async (args) => {
+      const result = await getAuthLogin(args.provider);
       return {
-        content: [{ type: "text" as const, text: message }],
+        content: [{ type: "text" as const, text: formatAuthLogin(result) }],
       };
     }
   );
 
   server.tool(
-    "antigravity_auth_logout",
-    "Log out and delete stored credentials",
-    {},
-    async () => {
-      const result = performLogout();
+    "auth_logout",
+    "Log out and delete stored credentials for an image generation provider",
+    {
+      provider: z
+        .string()
+        .optional()
+        .describe(`Provider to log out. Options: ${getProviderIds().join(", ")}. Default: antigravity`),
+    },
+    async (args) => {
+      const result = await getAuthLogout(args.provider);
       return {
-        content: [{ type: "text" as const, text: formatLogoutResult(result) }],
+        content: [{ type: "text" as const, text: formatAuthLogout(result) }],
       };
     }
   );
 
   server.tool(
-    "antigravity_quota",
-    "Check rate limit and quota status",
-    {},
-    async () => {
-      const status = getQuotaStatus();
+    "quota_status",
+    "Check rate limit and quota status for an image generation provider",
+    {
+      provider: z
+        .string()
+        .optional()
+        .describe(`Provider to check. Options: ${getProviderIds().join(", ")}. Default: antigravity`),
+    },
+    async (args) => {
+      const status = await getQuotaStatus(args.provider);
       return {
         content: [{ type: "text" as const, text: formatQuotaStatus(status) }],
       };
