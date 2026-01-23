@@ -1,4 +1,6 @@
-# antigravity-image-mcp
+# Antigravity Image MCP
+
+> **⚠️ UNOFFICIAL TOOL**: This is an independent, community-developed MCP server. It is not affiliated with, endorsed by, or supported by Google. Use at your own risk.
 
 MCP (Model Context Protocol) server for AI image generation using Google's Gemini 3 Pro Image model via the Antigravity API.
 
@@ -12,14 +14,16 @@ MCP (Model Context Protocol) server for AI image generation using Google's Gemin
 
 ## Installation
 
-```bash
-npm install -g antigravity-image-mcp
-```
-
-Or run directly with npx:
+Run directly with npx (recommended):
 
 ```bash
 npx antigravity-image-mcp
+```
+
+Or install globally:
+
+```bash
+npm install -g antigravity-image-mcp
 ```
 
 ## Authentication
@@ -27,7 +31,7 @@ npx antigravity-image-mcp
 Before using the MCP server, you need to authenticate with Google:
 
 ```bash
-antigravity-image-mcp --login
+npx antigravity-image-mcp --login
 ```
 
 This will:
@@ -57,11 +61,53 @@ Add to your MCP client configuration:
 {
   "mcp.servers": {
     "antigravity-image": {
-      "command": "antigravity-image-mcp"
+      "command": "npx",
+      "args": ["antigravity-image-mcp"]
     }
   }
 }
 ```
+
+**OpenCode**:
+```json
+{
+    "mcp": {
+        "antigravity-image": {
+            "type": "local",
+            "command": ["npx", "antigravity-image-mcp"],
+            "enabled": true
+        }
+    }
+}
+```
+
+<details>
+<summary><b>LLM Instruction</b></summary>
+
+Copy and paste the following to enable image generation capabilities:
+
+```
+You have access to the `generate_image` tool for AI image generation using Google's Gemini 3 Pro Image model.
+
+**Usage:**
+- `generate_image({ prompt: "description" })` - Generate an image from text
+- `generate_image({ prompt: "edit instruction", input_image: "./path.jpg" })` - Edit existing image
+- `generate_image({ prompt: "description", count: 4 })` - Generate multiple variations
+- `generate_image({ prompt: "description", session_id: "character-name" })` - Maintain character consistency
+
+**Parameters:**
+- `prompt` (required): Image description or editing instruction
+- `aspect_ratio`: 1:1, 2:3, 3:2, 3:4, 4:3, 4:5, 5:4, 9:16, 16:9, 21:9
+- `output_path`: Custom directory for saving images
+- `file_name`: Custom filename (without extension)
+- `input_image`: Path to existing image for editing
+- `count`: Number of images to generate (1-4)
+- `session_id`: Session ID for character consistency across generations
+
+**Output:** Images saved to current working directory by default. Returns markdown with embedded image references.
+```
+
+</details>
 
 ### Available Tools
 
@@ -132,7 +178,7 @@ Then: generate_image(prompt="Luna fighting a dragon", session_id="luna")
 
 Run:
 ```bash
-antigravity-image-mcp --login
+npx antigravity-image-mcp --login
 ```
 
 ### Rate limit exceeded
@@ -146,3 +192,29 @@ The OAuth callback server uses port 51122. Close any application using this port
 ## License
 
 MIT
+
+<details>
+<summary><strong>Legal</strong></summary>
+
+### Intended Use
+
+- Personal / internal development only
+- Respect internal quotas and data handling policies
+- Not for production services or bypassing intended limits
+
+### Warning
+
+By using this plugin, you acknowledge:
+
+- **Terms of Service risk** — This approach may violate ToS of AI model providers
+- **Account risk** — Providers may suspend or ban accounts
+- **No guarantees** — APIs may change without notice
+- **Assumption of risk** — You assume all legal, financial, and technical risks
+
+### Disclaimer
+
+Not affiliated with Google. This is an independent open-source project.
+
+"Antigravity", "Gemini", "Google Cloud", and "Google" are trademarks of Google LLC.
+
+</details>
