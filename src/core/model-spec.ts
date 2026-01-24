@@ -36,6 +36,11 @@ export function parseModelSpec(input?: string): ParsedModelSpec {
     };
   }
 
+  // Check if input is a known provider ID (for CLI usage like -p openai)
+  if (input in DEFAULT_MODELS) {
+    return { providerId: input, model: DEFAULT_MODELS[input] };
+  }
+
   return { providerId: defaultProvider, model: input };
 }
 

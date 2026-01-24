@@ -67,6 +67,7 @@ class OpenAIProvider implements ImageProvider {
     aspectRatio: true,
     customModel: true,
     quota: false,
+    interactiveLogin: false,
   };
 
   async generate(request: GenerateRequest): Promise<GenerateResult> {

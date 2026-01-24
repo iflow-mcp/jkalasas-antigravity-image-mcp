@@ -28,6 +28,7 @@ export interface ProviderCapabilities {
   aspectRatio: boolean;
   customModel: boolean;
   quota: boolean;
+  interactiveLogin: boolean;
 }
 
 export interface Base64Image {
@@ -85,6 +86,13 @@ export interface QuotaStatus {
   resetsAt?: number;
 }
 
+export interface InteractiveLoginResult {
+  success: boolean;
+  email?: string;
+  message?: string;
+  error?: string;
+}
+
 export interface ImageProvider {
   readonly id: ProviderId;
   readonly displayName: string;
@@ -96,6 +104,7 @@ export interface ImageProvider {
   authLogin?(): Promise<AuthLoginResult>;
   authLogout?(): Promise<AuthLogoutResult>;
   quotaStatus?(): Promise<QuotaStatus>;
+  runInteractiveLogin?(): Promise<InteractiveLoginResult>;
 }
 
 export interface ProviderConfig {

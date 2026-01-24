@@ -8,6 +8,7 @@ import type {
   QuotaStatus,
   ProviderCapabilities,
   AspectRatio,
+  InteractiveLoginResult,
 } from "../../core/provider-types.js";
 import {
   ProviderRateLimitError,
@@ -53,6 +54,7 @@ class AntigravityProvider implements ImageProvider {
     aspectRatio: true,
     customModel: true,
     quota: true,
+    interactiveLogin: true,
   };
 
   async generate(request: GenerateRequest): Promise<GenerateResult> {
@@ -208,6 +210,15 @@ class AntigravityProvider implements ImageProvider {
 
     return {
       message: `Account: ${credentials.email || "Unknown"}\n\nQuota is managed by Google. Rate limits are enforced per-account.\nIf you hit rate limits, wait for the retry period indicated in the error message.`,
+    };
+  }
+
+  async runInteractiveLogin(): Promise<InteractiveLoginResult> {
+    const result = await runOAuthFlow();
+    return {
+      success: result.success,
+      email: result.email,
+      error: result.error,
     };
   }
 }
