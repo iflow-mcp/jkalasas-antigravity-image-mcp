@@ -1,4 +1,8 @@
-# Artifex MCP
+<p align="center">
+  <img src="assets/icon.png" alt="Artifex MCP" width="128" height="128">
+</p>
+
+<h1 align="center">Artifex MCP</h1>
 
 > **⚠️ UNOFFICIAL TOOL**: This is an independent, community-developed MCP server. It is not affiliated with, endorsed by, or supported by Google or OpenAI. Use at your own risk.
 
