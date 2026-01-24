@@ -1,6 +1,6 @@
 {
   "name": "artifex-mcp",
-  "version": "1.0.1",
+  "version": "1.0.2",
   "description": "MCP server for image generation using Gemini 3 Pro Image model via Antigravity API",
   "keywords": [
     "mcp",
