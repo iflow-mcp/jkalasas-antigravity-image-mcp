@@ -1,5 +1,5 @@
 {
-  "name": "antigravity-image-mcp",
+  "name": "artifex-mcp",
   "version": "1.0.1",
   "description": "MCP server for image generation using Gemini 3 Pro Image model via Antigravity API",
   "keywords": [
@@ -8,15 +8,16 @@
     "image-generation",
     "gemini",
     "google-ai",
-    "antigravity"
+    "antigravity",
+    "artifex"
   ],
-  "homepage": "https://github.com/jkalasas/antigravity-image-mcp#readme",
+  "homepage": "https://github.com/jkalasas/artifex-mcp#readme",
   "bugs": {
-    "url": "https://github.com/jkalasas/antigravity-image-mcp/issues"
+    "url": "https://github.com/jkalasas/artifex-mcp/issues"
   },
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/jkalasas/antigravity-image-mcp.git"
+    "url": "git+https://github.com/jkalasas/artifex-mcp.git"
   },
   "license": "MIT",
   "author": "jkalasas",
@@ -24,7 +25,7 @@
   "main": "dist/index.js",
   "types": "./dist/index.d.ts",
   "bin": {
-    "antigravity-image-mcp": "dist/index.js"
+    "artifex-mcp": "dist/index.js"
   },
   "files": [
     "dist"

@@ -61,7 +61,7 @@ class AntigravityProvider implements ImageProvider {
     const credentials = loadCredentials();
     if (!credentials) {
       throw new AuthRequiredError(
-        "Not authenticated. Please run: antigravity-image-mcp --login"
+        "Not authenticated. Please run: artifex-mcp --login"
       );
     }
 
@@ -71,7 +71,7 @@ class AntigravityProvider implements ImageProvider {
     } catch (error) {
       const message = error instanceof Error ? error.message : String(error);
       throw new AuthRequiredError(
-        `Token refresh failed: ${message}\n\nYou may need to re-authenticate: antigravity-image-mcp --login`
+        `Token refresh failed: ${message}\n\nYou may need to re-authenticate: artifex-mcp --login`
       );
     }
 
@@ -155,7 +155,7 @@ class AntigravityProvider implements ImageProvider {
     if (!credentials) {
       return {
         authenticated: false,
-        message: `Not authenticated.\n\nTo authenticate, run:\n\`\`\`\nantigravity-image-mcp --login\n\`\`\``,
+        message: `Not authenticated.\n\nTo authenticate, run:\n\`\`\`\nartifex-mcp --login\n\`\`\``,
       };
     }
 
@@ -181,7 +181,7 @@ class AntigravityProvider implements ImageProvider {
     const { url } = buildAuthorizationUrl();
     return {
       success: false,
-      message: `To authenticate, run this command in your terminal:\n\n\`\`\`\nantigravity-image-mcp --login\n\`\`\`\n\nOr open this URL in your browser:\n${url}`,
+      message: `To authenticate, run this command in your terminal:\n\n\`\`\`\nartifex-mcp --login\n\`\`\`\n\nOr open this URL in your browser:\n${url}`,
     };
   }
 

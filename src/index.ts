@@ -142,15 +142,15 @@ async function main(): Promise<void> {
   if (args.includes("--help") || args.includes("-h")) {
     const providers = getProviderIds().join(", ");
     console.log(`
-antigravity-image-mcp - MCP server for AI image generation
+artifex-mcp - MCP server for AI image generation
 
 Usage:
-  antigravity-image-mcp                        Start the MCP server
-  antigravity-image-mcp --login [-p provider]  Authenticate with a provider
-  antigravity-image-mcp --logout [-p provider] Log out from a provider
-  antigravity-image-mcp --status [-p provider] Check auth status
-  antigravity-image-mcp --providers            List available providers
-  antigravity-image-mcp --help                 Show this help message
+  artifex-mcp                        Start the MCP server
+  artifex-mcp --login [-p provider]  Authenticate with a provider
+  artifex-mcp --logout [-p provider] Log out from a provider
+  artifex-mcp --status [-p provider] Check auth status
+  artifex-mcp --providers            List available providers
+  artifex-mcp --help                 Show this help message
 
 Options:
   -p, --provider <name>  Specify provider (default: antigravity)
@@ -170,13 +170,13 @@ MCP Tools:
 
 Examples:
   # Login with Antigravity (default)
-  antigravity-image-mcp --login
+  artifex-mcp --login
 
   # Login with OpenAI (shows API key instructions)
-  antigravity-image-mcp --login -p openai
+  artifex-mcp --login -p openai
 
   # Check auth status for a specific provider
-  antigravity-image-mcp --status -p antigravity
+  artifex-mcp --status -p antigravity
 `);
     process.exit(0);
   }

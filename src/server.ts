@@ -17,7 +17,7 @@ import {
 
 export async function startServer(): Promise<void> {
   const server = new McpServer({
-    name: "antigravity-image",
+    name: "artifex",
     version: "1.0.0",
   });
 

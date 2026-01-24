@@ -49,14 +49,14 @@ export const GENERATE_TIMEOUT_MS = 120000;
 const isWindows = os.platform() === "win32";
 
 export const CONFIG_DIR = isWindows
-  ? path.join(os.homedir(), "AppData", "Roaming", "antigravity-image-mcp")
-  : path.join(os.homedir(), ".config", "antigravity-image-mcp");
+  ? path.join(os.homedir(), "AppData", "Roaming", "artifex-mcp")
+  : path.join(os.homedir(), ".config", "artifex-mcp");
 
 export const AUTH_FILE = path.join(CONFIG_DIR, "auth.json");
 
 const xdgCache = process.env.XDG_CACHE_HOME || path.join(os.homedir(), ".cache");
 export const CACHE_DIR = isWindows
-  ? path.join(os.homedir(), "AppData", "Local", "antigravity-image-mcp")
-  : path.join(xdgCache, "antigravity-image-mcp");
+  ? path.join(os.homedir(), "AppData", "Local", "artifex-mcp")
+  : path.join(xdgCache, "artifex-mcp");
 
 export const SESSIONS_DIR = path.join(CACHE_DIR, "sessions");

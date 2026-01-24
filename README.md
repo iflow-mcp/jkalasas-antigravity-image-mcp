@@ -1,4 +1,4 @@
-# Antigravity Image MCP
+# Artifex MCP
 
 > **⚠️ UNOFFICIAL TOOL**: This is an independent, community-developed MCP server. It is not affiliated with, endorsed by, or supported by Google or OpenAI. Use at your own risk.
 
@@ -21,13 +21,13 @@ MCP (Model Context Protocol) server for AI image generation supporting multiple 
 Run directly with npx (recommended):
 
 ```bash
-npx antigravity-image-mcp
+npx artifex-mcp
 ```
 
 Or install globally:
 
 ```bash
-npm install -g antigravity-image-mcp
+npm install -g artifex-mcp
 ```
 
 ## Authentication
@@ -35,12 +35,12 @@ npm install -g antigravity-image-mcp
 ### Antigravity (Default)
 
 ```bash
-npx antigravity-image-mcp --login
+npx artifex-mcp --login
 ```
 
 This will:
 1. Open your browser for Google OAuth
-2. Store credentials securely in `~/.config/antigravity-image-mcp/auth.json`
+2. Store credentials securely in `~/.config/artifex-mcp/auth.json`
 
 ### OpenAI
 
@@ -60,9 +60,9 @@ Add to your MCP client configuration:
 ```json
 {
   "mcpServers": {
-    "antigravity-image": {
+    "artifex": {
       "command": "npx",
-      "args": ["antigravity-image-mcp"],
+      "args": ["artifex-mcp"],
       "env": {
         "OPENAI_API_KEY": "sk-..."
       }
@@ -75,9 +75,9 @@ Add to your MCP client configuration:
 ```json
 {
     "mcp": {
-        "antigravity-image": {
+        "artifex": {
             "type": "local",
-            "command": ["npx", "antigravity-image-mcp"],
+            "command": ["npx", "artifex-mcp"],
             "enabled": true,
             "env": {
                 "OPENAI_API_KEY": "sk-..."
@@ -178,8 +178,8 @@ Check rate limit and quota status for a provider.
 
 | Purpose | Location |
 |---------|----------|
-| Credentials | `~/.config/antigravity-image-mcp/auth.json` |
-| Sessions | `~/.cache/antigravity-image-mcp/sessions/` |
+| Credentials | `~/.config/artifex-mcp/auth.json` |
+| Sessions | `~/.cache/artifex-mcp/sessions/` |
 | Generated Images | Current working directory (or custom path) |
 
 ## Troubleshooting
@@ -187,7 +187,7 @@ Check rate limit and quota status for a provider.
 ### "Not authenticated" error (Antigravity)
 
 ```bash
-npx antigravity-image-mcp --login
+npx artifex-mcp --login
 ```
 
 ### "OpenAI API key not found" error

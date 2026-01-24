@@ -116,11 +116,11 @@ export async function generateImages(
   };
 
   const wrappedBody = {
-    project: "antigravity-image-mcp",
+    project: "artifex-mcp",
     model: model,
     request: innerRequest,
     requestType: "agent",
-    userAgent: "antigravity",
+    userAgent: "artifex",
     requestId: `agent-${crypto.randomUUID()}`,
   };
 
